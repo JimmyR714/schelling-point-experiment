@@ -1,7 +1,6 @@
 # Instructions for use
 
-For a given experiment with a fixed prompt and paper:
-- Take the files within agent_template, the prompt within a task.md file, and the paper pdf. 
+- Take the files within agent_template, and the paper pdf for this experiment. 
     - These should be copied into two separate folders, not in this repo (so the agents can't see the overall experiment details).
     - For each folder, open an instance of the IDE, each with their own copy of Claude Code.
 - Prompt Claude in the same way in each instance of the IDE, and allow each to complete their implementation.
