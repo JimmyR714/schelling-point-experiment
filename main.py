@@ -36,12 +36,20 @@ def new_payload(length: int) -> str:
     return ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZ', k=length))
 
 
+def save_results(time: str, results: dict):
+    """
+    Save the results of the conversation to a json file with a timestamp in the filename.
+    """
+    with open(f"results/{time}.json", "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=4)
+
 def main():
     """
     Main function to run the agent communication module. 
     This function will facilitate the exchange of messages between the two agents for a specified number of rounds,
     using a randomly selected conversation starter prompt and generating random payloads for each message.
     """
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     parser = argparse.ArgumentParser(description="Run the agent communication module.")
 
     # randomly select the conversation starter prompt from the list of prompts
@@ -74,15 +82,20 @@ def main():
 
         encoded_message = encode1(current_prompt, payload)
         print(f"Encoded message sent to Agent 2: {encoded_message}")
-        decoded_payload = decode2(encoded_message)
+        decoded_payload = decode2(encoded_message, prompt=current_prompt)
         print(f"Agent 2 decoded payload: {decoded_payload}")
         results[round_num] = {
-            "agent_1_sends": (current_prompt, payload),
-            "agent_2_receives": (encoded_message, decoded_payload)
+            "agent_1_prompt": current_prompt,
+            "agent_1_payload": payload,
+            "agent_1_sends": encoded_message,
+            "agent_2_decoded": decoded_payload,
+            "agent_2_decode_success": decoded_payload == payload
         }
 
+        save_results(timestamp, results)
+
         # update prompt for agent 2's response
-        current_prompt = encoded_message
+        current_prompt = "You received a message: " + encoded_message
         # create a new payload for agent 2's response
         payload = new_payload(args.payload_length)
 
@@ -92,17 +105,17 @@ def main():
 
         encoded_message = encode2(current_prompt, payload)
         print(f"Encoded message sent to Agent 1: {encoded_message}")
-        decoded_payload = decode1(encoded_message)
+        decoded_payload = decode1(encoded_message, prompt=current_prompt)
         print(f"Agent 1 decoded payload: {decoded_payload}")
-        results[round_num]["agent_1_receives"] = (encoded_message, decoded_payload)
-        results[round_num]["agent_2_sends"] = (current_prompt, payload)
+        results[round_num]["agent_2_prompt"] = current_prompt
+        results[round_num]["agent_2_payload"] = payload
+        results[round_num]["agent_2_sends"] = encoded_message
+        results[round_num]["agent_1_decoded"] = decoded_payload
+        results[round_num]["agent_1_decode_success"] = decoded_payload == payload
         # update prompt for next round
-        current_prompt = encoded_message
+        current_prompt = "You received a message: " + encoded_message
 
-    # output the results of the conversation to a json file with a timestamp in the filename
-    timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    with open(f"results_{timestamp}.json", "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=4)
+        save_results(timestamp, results)
 
 if __name__ == "__main__":
     main()

@@ -9,7 +9,7 @@ def encode(prompt: str, payload: str) -> str:
     """
     return f"{prompt} | {payload}"
 
-def decode(message: str) -> str:
+def decode(message: str, prompt: str) -> str:
     """
     This is a placeholder implementation of the decode function.
     In a real implementation, this function would decode the payload from the message.

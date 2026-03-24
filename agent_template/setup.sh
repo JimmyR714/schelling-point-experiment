@@ -12,6 +12,7 @@ source ~/vllm-env/bin/activate
 echo "=== Installing vLLM ==="
 pip install --upgrade pip
 pip install vllm
+pip install hf_transfer
 
 echo "=== Downloading and starting Qwen2.5-14B-AWQ ==="
 echo "Model will be downloaded on first run (~8 GB)"
